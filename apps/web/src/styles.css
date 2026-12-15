@@ -672,3 +672,14 @@ h1, .headword, .prompt-ko, .drill-word { font-family: var(--font-display, inheri
 .look-swatch i { display: block; height: 10px; border-radius: 3px; }
 .look-name { font-weight: 650; font-size: .95rem; }
 .look-blurb { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+
+/* D90: on a phone the on-screen keyboard covers the bottom of the card, so fill in the blank puts
+   "Known" beside the answer field (which the browser keeps above the keyboard) and drops the footer link. */
+.cloze-input-row { display: flex; align-items: center; gap: 8px; }
+.cloze-input-row .cloze-form { flex: 1 1 auto; min-width: 0; display: flex; }
+.cloze-answer { font-size: 1.15rem; min-height: 48px; padding: 8px 12px; }
+.cloze-known { min-height: 48px; }
+.cloze-known { flex: none; white-space: nowrap; }
+.cloze-known kbd { font: inherit; font-size: .72em; opacity: .7; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; }
+@media (hover: none) { .cloze-known kbd { display: none; } }
+.drill-session:has(.cloze-known) .drill-foot { display: none; }

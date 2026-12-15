@@ -23,6 +23,11 @@ export interface AnswerModeProps {
   intervals: Record<Rating, string>;
   /** True while a session-level prompt (e.g. "mark as known?") owns the keyboard. */
   paused: boolean;
+  /**
+   * Opens the session's "mark as known?" prompt (D90). A mode with a text field shows it next to
+   * the field, which stays above a phone's on-screen keyboard; the session's own link sits below.
+   */
+  onKnown?: () => void;
 }
 
 export interface AnswerMode {

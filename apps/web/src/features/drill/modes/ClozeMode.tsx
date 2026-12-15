@@ -77,16 +77,24 @@ function ClozeCard(p: AnswerModeProps & { blank: NonNullable<ReturnType<typeof f
           <p className="drill-cloze-en" data-testid="drill-cloze-en">{p.en}</p>
         </div>
         {!p.revealed ? (
+          <div className="cloze-input-row">
           <HangulInput
             lang="ko"
             handle={input}
+            className="cloze-form"
+            inputClassName="answer cloze-answer"
             label="The missing word"
-            placeholder="Type the missing word, then Enter"
+            placeholder="Missing word"
             onSubmit={submit}
             autoFocus
             readOnly={p.paused}
             autoConvert={app.derived?.settings['input.autoConvert'] !== false}
           />
+          {p.onKnown && (
+            <button type="button" className="btn btn-quiet btn-small cloze-known" onClick={p.onKnown} disabled={p.paused}
+              data-testid="drill-known-inline" title="I already know this word">Known <Kbd id="drill.known" /></button>
+          )}
+          </div>
         ) : (
           <>
             <p className={`drill-verdict v-${verdict}`} data-testid="drill-verdict" data-verdict={verdict ?? ''}>

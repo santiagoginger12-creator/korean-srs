@@ -239,3 +239,8 @@ Append-only log of tradeoffs. Newest at the bottom.
 - `ui.look` (AppSetting, synced): classic | hanji | coast | tatami | mono | dusk. Applied as `data-look` on <html>; palettes, radii, grain and font variables (`--font-display`, `--font-num`) live in styles.css. Classic keeps the light/dark theme; the other looks are fixed palettes (Dusk is dark).
 - Fonts load on demand from Google Fonts per look and fall back to system fonts offline. The look is mirrored to localStorage so the next load paints in it before the log is read.
 - The film-photo headers from the design canvas are not included: the photos stay out of the public repo.
+
+## D90 — Fill in the blank: Known beside the answer field (2026-12-15)
+
+- On a phone in portrait the on-screen keyboard covered "I already know this" under the card. Fill in the blank now shows a **Known** button in the same row as the answer field (the browser keeps the focused field above the keyboard); the footer link is hidden while it shows (`:has`), and returns after Check. Tapping Known closes the keyboard and scrolls the confirm prompt into view.
+- `AnswerModeProps.onKnown` lets any mode with a text field do the same. The cloze field now uses the standard `.answer` styling, with a shorter placeholder that fits a 320px screen.

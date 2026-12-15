@@ -51,6 +51,10 @@ export function DrillSession({ deck, newQueue, only, title, onRestart, onHome }:
   const [finished, setFinished] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [confirmKnown, setConfirmKnown] = useState(false);
+  // D90: the prompt sits below the card; bring it into view (the phone keyboard has just closed).
+  useEffect(() => {
+    if (confirmKnown) document.querySelector('[data-testid="drill-known-confirm"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [confirmKnown]);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [tally, setTally] = useState<Tally>(EMPTY_TALLY);
   const homographs = useMemo(() => {
@@ -238,6 +242,7 @@ export function DrillSession({ deck, newQueue, only, title, onRestart, onHome }:
             grade={grade}
             intervals={intervals}
             paused={confirmKnown}
+            onKnown={() => setConfirmKnown(true)}
           />
           {confirmKnown ? (
             <div className="drill-confirm" role="alertdialog" aria-label="Mark as known" data-testid="drill-known-confirm">

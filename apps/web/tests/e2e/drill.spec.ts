@@ -391,3 +391,31 @@ test('D89: Settings → Look applies a look to the page and remembers it across 
   await page.locator('[data-look-opt="classic"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-look', /.+/);
 });
+
+// D90: on a phone the keyboard covers the footer, so fill in the blank puts Known beside the field.
+test('fill-in-the-blank: Known sits beside the answer field on a phone and marks the word known', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page);
+  await setNewPerDay(page, 2);
+  await page.evaluate(() => (window as any).__ksrs.store.setAppSetting('drill.answerMode', 'cloze'));
+  await openDrill(page);
+  await page.getByTestId('drill-start').click();
+  await expectCard(page, 'kw00001:f');
+  const box = page.getByLabel('The missing word');
+  const known = page.getByTestId('drill-known-inline');
+  await expect(known).toBeVisible();
+  await expect(page.getByTestId('drill-known')).toBeHidden();
+  // Same row as the field: simulate a keyboard covering the lower half and Known is still above it.
+  const [b, k] = [await box.boundingBox(), await known.boundingBox()];
+  expect(Math.abs((b!.y + b!.height / 2) - (k!.y + k!.height / 2))).toBeLessThan(12);
+  await known.click();
+  await expect(page.getByTestId('drill-known-confirm')).toBeVisible();
+  await page.getByTestId('drill-known-yes').click();
+  await expectCard(page, 'kw00002:f');
+  expect(await drillTypes(page)).toContain('drill.known');
+  // After checking, the inline button goes away and the footer link is back.
+  await page.getByLabel('The missing word').fill('나');
+  await page.getByLabel('The missing word').press('Enter');
+  await expect(page.getByTestId('drill-known-inline')).toHaveCount(0);
+  await expect(page.getByTestId('drill-known')).toBeVisible();
+});
