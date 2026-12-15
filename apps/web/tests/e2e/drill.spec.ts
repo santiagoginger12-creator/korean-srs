@@ -419,3 +419,39 @@ test('fill-in-the-blank: Known sits beside the answer field on a phone and marks
   await expect(page.getByTestId('drill-known-inline')).toHaveCount(0);
   await expect(page.getByTestId('drill-known')).toBeVisible();
 });
+
+// D92: fill in the blank waits for the first key. Space marks the word known; a letter starts
+// typing (no keystroke lost), and single-letter shortcuts like K and Z stand down until then.
+test('fill-in-the-blank: Space marks known, a letter starts typing the answer', async ({ page }) => {
+  await setup(page);
+  await setNewPerDay(page, 3);
+  await page.evaluate(() => (window as any).__ksrs.store.setAppSetting('drill.answerMode', 'cloze'));
+  await openDrill(page);
+  await page.getByTestId('drill-start').click();
+  await expectCard(page, 'kw00001:f');
+  const box = page.getByLabel('The missing word');
+  await expect(box).not.toBeFocused();
+  // Space → the known prompt; Enter confirms.
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('drill-known-confirm')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expectCard(page, 'kw00002:f');
+  expect(await drillTypes(page)).toContain('drill.known');
+  // A letter goes into the field (QWERTY → Hangul), K included: no prompt, nothing undone.
+  await expect(page.getByLabel('The missing word')).not.toBeFocused();
+  await page.keyboard.press('KeyS');
+  await expect(page.getByLabel('The missing word')).toBeFocused();
+  await page.keyboard.press('KeyK');
+  await expect(page.getByLabel('The missing word')).toHaveValue('나');
+  await expect(page.getByTestId('drill-known-confirm')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('drill-verdict')).toBeVisible();
+  await page.keyboard.press('3');
+  await expectCard(page, 'kw00003:f');
+  // Z before typing types ㅋ rather than undoing; Cmd/Ctrl+Z still undoes.
+  await page.keyboard.press('KeyZ');
+  await expect(page.getByLabel('The missing word')).toHaveValue('ㅋ');
+  await page.getByLabel('The missing word').blur();
+  await page.keyboard.press('Control+KeyZ');
+  await expectCard(page, 'kw00002:f');
+});

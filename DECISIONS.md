@@ -249,3 +249,8 @@ Append-only log of tradeoffs. Newest at the bottom.
 
 - Lessons: changing page (Next/Back, dots, ← →) or starting the quiz scrolls the window to the top; before, a page reached from the bottom of a long grammar page opened scrolled down.
 - Quiz runner (reviews, lesson quiz, practice): a new question scrolls to the top before the answer field takes focus. A close-answer retry keeps the position.
+
+## D92 — Fill in the blank: the first key decides (2026-12-15)
+
+- The answer field no longer takes focus when a card appears, so K reached the field as ㅏ instead of marking the word known. Now, until the field is focused: `drill.knownTyping` (Space, rebindable; screen `drill-cloze`) opens the "already know this?" prompt, and any letter focuses the field without preventDefault, so that keystroke lands in it as the first letter of the answer.
+- While a fill-in-the-blank card waits for its first key (`data-typing-first`), the session's single-letter shortcuts (K, Z, S, E, T) stand down; Cmd/Ctrl+Z still undoes, and Enter still checks / shows the answer. Flip and listening modes keep K and Space as before.

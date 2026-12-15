@@ -54,6 +54,7 @@ When you finish, the summary shows what you did, and the usual buttons: **→** 
 | Z, or Ctrl/⌘+Z | undo the last answer (also works from the summary) |
 | K | "I already know this": asks first; K or Enter confirms, Esc cancels |
 | T | show the example's English |
+| Space (fill in the blank, before typing) | I already know this; any letter starts typing the answer instead |
 | S | play the word (on an English → Korean card, only after the answer is shown) |
 | E | play the example sentence (after the answer is shown) |
 | D | open the drill (home screen, finish screens) |

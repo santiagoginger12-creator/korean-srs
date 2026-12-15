@@ -9,7 +9,11 @@ import { HangulInput, type HangulInputHandle } from '../../../components/HangulI
 import { useApp } from '../../../state/hooks.ts';
 import { findBlank, gradeBlank, type BlankVerdict } from './cloze.ts';
 import { FLIP_MODE, gradeAction, isRevealKey, ratingFromKey } from './FlipMode.tsx';
-import { Kbd, keyLabel } from '../../../state/hotkeys.tsx';
+import { Kbd, keyLabel, matches } from '../../../state/hotkeys.tsx';
+
+/** A key that starts typing the answer: a letter (Latin or Hangul, Shift allowed for ㅃ etc.). */
+const isTypingKey = (e: KeyboardEvent): boolean =>
+  /^Key[A-Z]$/.test(e.code) || (e.key.length === 1 && /[\p{L}]/u.test(e.key));
 import type { AnswerMode, AnswerModeProps } from './types.ts';
 
 const VERDICT_TEXT: Record<BlankVerdict, string> = {
@@ -50,9 +54,13 @@ function ClozeCard(p: AnswerModeProps & { blank: NonNullable<ReturnType<typeof f
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       const cur = ref.current.p;
       if (cur.paused) return;
+      // D92: the first key decides. `drill.knownTyping` (Space) marks the word known; a letter
+      // focuses the field without preventDefault, so that same key lands in it as typed text.
+      if (!cur.revealed && cur.onKnown && matches('drill.knownTyping', e)) { e.preventDefault(); cur.onKnown(); return; }
+      if (!cur.revealed && isTypingKey(e)) { input.current?.focus(); return; }
       if (!cur.revealed && isRevealKey(e)) { e.preventDefault(); ref.current.submit(input.current?.value() ?? ''); return; }
       const r = ratingFromKey(e);
       if (r && cur.revealed) { e.preventDefault(); cur.grade(r); }
@@ -64,6 +72,7 @@ function ClozeCard(p: AnswerModeProps & { blank: NonNullable<ReturnType<typeof f
   return (
     <>
       <div className={`drill-card drill-cloze ${p.revealed ? 'is-revealed' : ''}`} data-testid="drill-card" data-card-id={p.card.cardId}
+        data-typing-first={!p.revealed && !p.paused ? 'true' : undefined}
         data-dir={p.card.dir} data-revealed={p.revealed} data-mode="cloze">
         <div className="drill-front" data-testid="drill-front">
           <p className="drill-dir">Fill in the blank</p>
@@ -86,13 +95,12 @@ function ClozeCard(p: AnswerModeProps & { blank: NonNullable<ReturnType<typeof f
             label="The missing word"
             placeholder="Missing word"
             onSubmit={submit}
-            autoFocus
             readOnly={p.paused}
             autoConvert={app.derived?.settings['input.autoConvert'] !== false}
           />
           {p.onKnown && (
             <button type="button" className="btn btn-quiet btn-small cloze-known" onClick={p.onKnown} disabled={p.paused}
-              data-testid="drill-known-inline" title="I already know this word">Known <Kbd id="drill.known" /></button>
+              data-testid="drill-known-inline" title="I already know this word">Known <Kbd id="drill.knownTyping" /></button>
           )}
           </div>
         ) : (

@@ -152,6 +152,12 @@ export function DrillSession({ deck, newQueue, only, title, onRestart, onHome }:
       const confirmYes = k.confirmKnown && !e.metaKey && !e.ctrlKey && !e.altKey
         && (matches('drill.known', e) || e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter' || is('y'));
       const confirmNo = k.confirmKnown && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'Escape' || is('n'));
+      // D92: fill in the blank before typing: letters go to the answer field (the card focuses it),
+      // so single-letter shortcuts (K, Z, S, E, T) stand down; Cmd/Ctrl+Z still undoes.
+      const typingFirst = !k.confirmKnown && !e.metaKey && !e.ctrlKey && !e.altKey
+        && !!document.querySelector('[data-typing-first="true"]')
+        && (/^Key[A-Z]$/.test(e.code) || (e.key.length === 1 && /\p{L}/u.test(e.key)));
+      if (typingFirst) return;
       // Undo: the `drill.undo` key (Z by default), plus Cmd/Ctrl+Z as a fixed extra binding.
       const undoKey = !e.altKey && !e.shiftKey
         && ((matches('drill.undo', e)) || ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'z' || e.code === 'KeyZ')));

@@ -13,7 +13,8 @@ export type HotkeyGroup = 'Lessons' | 'Reviews and quizzes' | 'Finish screens' |
  * never appear together (lesson → and finish-screen →) may.
  */
 export type HotkeyScreen =
-  | 'lesson-teach' | 'quiz' | 'quiz-done' | 'finish' | 'drill-summary' | 'drill-session' | 'drill-home' | 'dashboard';
+  | 'lesson-teach' | 'quiz' | 'quiz-done' | 'finish' | 'drill-summary' | 'drill-session' | 'drill-home' | 'dashboard'
+  | 'drill-cloze'; // D92: fill in the blank before the first key
 
 export interface HotkeyAction {
   id: string;
@@ -56,6 +57,8 @@ export const HOTKEY_ACTIONS: readonly HotkeyAction[] = Object.freeze([
   A('drill.known', 'I already know this (and confirm)', 'Drill', ['KeyK'], ['drill-session'],
     'In the confirm, Enter and Y also confirm; Esc and N cancel.'),
   A('drill.translation', 'Show example translation', 'Drill', ['KeyT'], ['drill-session']),
+  A('drill.knownTyping', 'I already know this (fill in the blank, before typing)', 'Drill', ['Space'], ['drill-cloze'],
+    'Fill in the blank waits for your first key: this one marks the word known, a letter starts typing the answer.'),
   A('drill.speak', 'Play the word', 'Drill', ['KeyS'], ['drill-session'],
     'On an English → Korean card, only after the answer is shown.'),
   A('drill.speakExample', 'Play the example sentence', 'Drill', ['KeyE'], ['drill-session']),
