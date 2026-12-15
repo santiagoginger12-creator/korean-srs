@@ -66,6 +66,13 @@ export function Lessons({ path = 'vocab' }: { path?: LessonPath }): JSX.Element 
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, page, batch.length]);
 
+  // D91: each lesson page (and the quiz) starts at the top, whether reached by button, dot or key.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [page, phase]);
+
   if (batch.length === 0) {
     return (
       <div className="page narrow">

@@ -63,6 +63,13 @@ export function QuizRunner({ sess, dispatch, index, mode, done, onWrapUp, onExit
   const q = feedback ? feedback.q : currentQuestion(sess);
   const qKey = q ? `${q.qid}|${sess.history.length}` : 'none';
 
+  // D91: a new question starts at the top of the page (the last one's feedback may have been long).
+  const firstQ = useRef(true);
+  useEffect(() => {
+    if (firstQ.current) { firstQ.current = false; return; }
+    if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [qKey]);
+
   // A new question starts its timer and clears transient state.
   useEffect(() => {
     if (feedback) return;

@@ -244,3 +244,8 @@ Append-only log of tradeoffs. Newest at the bottom.
 
 - On a phone in portrait the on-screen keyboard covered "I already know this" under the card. Fill in the blank now shows a **Known** button in the same row as the answer field (the browser keeps the focused field above the keyboard); the footer link is hidden while it shows (`:has`), and returns after Check. Tapping Known closes the keyboard and scrolls the confirm prompt into view.
 - `AnswerModeProps.onKnown` lets any mode with a text field do the same. The cloze field now uses the standard `.answer` styling, with a shorter placeholder that fits a 320px screen.
+
+## D91 — New lesson pages and quiz questions start at the top (2026-12-15)
+
+- Lessons: changing page (Next/Back, dots, ← →) or starting the quiz scrolls the window to the top; before, a page reached from the bottom of a long grammar page opened scrolled down.
+- Quiz runner (reviews, lesson quiz, practice): a new question scrolls to the top before the answer field takes focus. A close-answer retry keeps the position.
